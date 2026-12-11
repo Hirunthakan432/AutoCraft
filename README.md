@@ -19,7 +19,7 @@
 | Web dashboard + REST API | ✅ |
 | Sandboxed tools (files + shell) | ✅ |
 | Unified memory (chat + facts) | ✅ |
-| Multi-agent teams (planner → coder → reviewer) | ✅ |
+| Multi-agent teams (planner → builder → debugger → tester) | ✅ |
 | Plugin marketplace | ✅ |
 | Automated testing agent | ✅ |
 | API key auth + persistent sessions | ✅ |
@@ -135,15 +135,15 @@ print(agent.chat("hello"))
 
 ## Multi-agent teams
 
-Default pipeline: **planner → coder → reviewer**  
-Roles also include `researcher` and `tester`.
+Default pipeline: **planner → builder → debugger → tester**. Each agent receives the goal and all previous agent outputs. The Planning agent defines the work, the Building agent drafts the implementation, the Debugging agent reviews and repairs it, and the Testing agent defines the final regression-test strategy.  
+Legacy `coder`, `reviewer`, and `researcher` roles remain available for custom pipelines.
 
 ```python
 from src.agent.orchestrator import create_team
 
 team = create_team(provider="gemini")
 result = team.run("Add rate limiting to the API")
-print(result.final)
+print(result.final)\nprint([step.role for step in result.steps])
 for step in result.steps:
     print(step.role, "→", step.output[:100])
 ```
