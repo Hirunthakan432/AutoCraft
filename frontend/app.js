@@ -607,7 +607,7 @@
     try {
       const payload = await api("/api/team/roles");
       state.roles = payload.roles || [];
-      $("#roleCount").textContent = String(state.roles.length || 3);
+      $("#roleCount").textContent = String(state.roles.length || 4);
       if (!$("#teamPipeline").value.trim() && payload.default_pipeline?.length) {
         $("#teamPipeline").value = payload.default_pipeline.join(", ");
       }
