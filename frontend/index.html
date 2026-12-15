@@ -134,7 +134,7 @@
             <form class="surface panel-form" id="testForm">
               <div class="panel-heading"><div><span class="eyebrow accent">Quality gate</span><h2>Design a test run</h2></div><span class="panel-number">01</span></div>
               <label class="field"><span>What should be tested?</span><textarea id="testGoal" rows="6" maxlength="12000" placeholder="Example: Cover AgentMemory edge cases and persistence failures…" required></textarea></label>
-              <div class="option-card"><div class="option-copy"><svg class="icon"><use href="#icon-test"></use></svg><div><strong>Execute pytest</strong><span>Run the generated plan in the secure workspace</span></div></div><label class="switch"><input type="checkbox" id="testExecute" checked /><span></span><em class="sr-only">Execute pytest</em></label></div>
+              <div class="option-card"><div class="option-copy"><svg class="icon"><use href="#icon-test"></use></svg><div><strong>Execute pytest</strong><span>Run locally where an isolated execution environment is available</span></div></div><label class="switch"><input type="checkbox" id="testExecute" checked /><span></span><em class="sr-only">Execute pytest</em></label></div>
               <div class="form-row"><label class="field grow"><span>Provider</span><select id="testProvider" class="select"><option value="">Default provider</option></select></label><button type="submit" class="btn primary" id="testRun"><svg class="icon"><use href="#icon-test"></use></svg><span>Run test agent</span></button></div>
             </form>
 
