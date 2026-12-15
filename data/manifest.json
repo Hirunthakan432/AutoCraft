@@ -1,20 +1,35 @@
 {
-  "dataset_name": "AutoCraft Original Python Seed",
-  "dataset_version": "0.1.0",
-  "purpose": "Smoke-testing the AutoCraft from-scratch language-model training pipeline",
+  "dataset_name": "AutoCraft Original Python Learning Corpus",
+  "dataset_version": "0.2.0",
+  "purpose": "Experimental training and validation of the AutoCraft from-scratch language model",
   "format": "UTF-8 plain text",
   "provenance": [
     {
-      "source": "Original examples written specifically for the AutoCraft project",
+      "source": "data/autocraft_seed.txt",
       "source_type": "project-authored",
       "external_source_url": null,
       "license": "MIT",
-      "notes": "Small illustrative seed corpus; not a benchmark or production training set."
+      "notes": "Original v0.1 educational seed corpus."
+    },
+    {
+      "source": "data/python_fundamentals_v02.txt",
+      "source_type": "project-authored",
+      "external_source_url": null,
+      "license": "MIT",
+      "notes": "Original explanations and examples written for the AutoCraft v0.2 experiment."
+    },
+    {
+      "source": "data/autocraft_training_v02.txt",
+      "source_type": "derived-project-dataset",
+      "external_source_url": null,
+      "license": "MIT",
+      "notes": "Concatenation of the two project-authored corpora above; not an independent source."
     }
   ],
   "limitations": [
-    "Very small corpus; insufficient for a capable coding assistant.",
+    "Small experimental corpus; insufficient for a capable coding assistant.",
+    "Sequential token holdout may contain related adjacent material and is not a rigorous benchmark.",
     "No claim of benchmark performance or broad Python coverage.",
-    "Review and expand before any serious training run."
+    "Review, deduplicate, and expand before serious training."
   ]
 }
