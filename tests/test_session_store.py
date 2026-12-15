@@ -1,4 +1,5 @@
 import tempfile
+from pathlib import Path
 from typing import Any, Dict, Optional, Set
 
 import pytest
@@ -161,3 +162,17 @@ def test_create_session_store_redis_with_client():
     assert isinstance(store, RedisSessionStore)
     store.save("x", history=[])
     assert store.load("x")["session_id"] == "x"
+
+
+def test_json_store_uses_tmp_on_vercel_when_no_directory_is_configured(monkeypatch):
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.delenv("AUTOCRAFT_SESSION_DIR", raising=False)
+    store = JsonSessionStore()
+    assert store.root == Path("/tmp/autocraft/sessions").resolve()
+
+
+def test_explicit_session_directory_overrides_vercel_default(tmp_path, monkeypatch):
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.setenv("AUTOCRAFT_SESSION_DIR", str(tmp_path / "sessions"))
+    store = JsonSessionStore()
+    assert store.root == (tmp_path / "sessions").resolve()
