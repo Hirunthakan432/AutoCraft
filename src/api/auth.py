@@ -21,9 +21,11 @@ def _is_production() -> bool:
         or os.getenv("ENVIRONMENT")
         or ""
     ).strip().lower()
-    return environment == "production" or os.getenv("VERCEL", "").lower() in {
-        "1", "true", "yes"
-    }
+    # VERCEL=1 is set for both Preview and Production. Only Production
+    # must fail closed by default; Preview can use the explicitly configured
+    # mock provider while command/file-write tools remain disabled.
+    vercel_environment = os.getenv("VERCEL_ENV", "").strip().lower()
+    return environment == "production" or vercel_environment == "production"
 
 
 def api_keys_configured() -> bool:
