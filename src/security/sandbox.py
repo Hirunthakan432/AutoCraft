@@ -8,6 +8,7 @@ a dedicated, least-privilege container.
 from __future__ import annotations
 
 import functools
+import os
 from typing import Any, Callable, Iterable
 
 from src.security.command_policy import BLOCKED_COMMAND_PATTERNS, validate_command
@@ -80,12 +81,21 @@ def create_default_sandbox() -> ToolSandbox:
     from src.tools.file_ops import list_files, read_file, write_file, run_command
 
     sandbox = ToolSandbox()
-    sandbox.register_many(
-        {
-            "list_files": list_files,
-            "read_file": read_file,
-            "write_file": write_file,
-            "run_command": run_command,
-        }
-    )
+    tools = {
+        "list_files": list_files,
+        "read_file": read_file,
+    }
+
+    # Vercel functions are not an isolated execution environment. Do not expose
+    # filesystem writes or subprocess execution to model tools in hosted runtimes.
+    on_vercel = os.getenv("VERCEL", "").strip().lower() in {"1", "true", "yes"}
+    if not on_vercel:
+        tools.update(
+            {
+                "write_file": write_file,
+                "run_command": run_command,
+            }
+        )
+
+    sandbox.register_many(tools)
     return sandbox
