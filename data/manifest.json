@@ -1,0 +1,20 @@
+{
+  "dataset_name": "AutoCraft Original Python Seed",
+  "dataset_version": "0.1.0",
+  "purpose": "Smoke-testing the AutoCraft from-scratch language-model training pipeline",
+  "format": "UTF-8 plain text",
+  "provenance": [
+    {
+      "source": "Original examples written specifically for the AutoCraft project",
+      "source_type": "project-authored",
+      "external_source_url": null,
+      "license": "MIT",
+      "notes": "Small illustrative seed corpus; not a benchmark or production training set."
+    }
+  ],
+  "limitations": [
+    "Very small corpus; insufficient for a capable coding assistant.",
+    "No claim of benchmark performance or broad Python coverage.",
+    "Review and expand before any serious training run."
+  ]
+}
