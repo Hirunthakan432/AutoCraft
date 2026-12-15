@@ -53,7 +53,15 @@ def test_chat_persists(client):
 def test_team_run(client):
     response = client.post("/api/team/run", json={"goal": "Ship feature"})
     assert response.status_code == 200
-    assert len(response.json()["steps"]) == 3
+    steps = response.json()["steps"]
+    assert [step["role"] for step in steps] == [
+        "planner",
+        "builder",
+        "debugger",
+        "tester",
+    ]
+    assert len(steps) == 4
+    assert response.json()["final"] == steps[-1]["output"]
 
 
 def test_plugins_marketplace(client):
