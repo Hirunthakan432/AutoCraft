@@ -65,3 +65,12 @@ def test_wrap_denied_returns_message():
     wrapped = sandbox.wrap("run_command")
     result = wrapped("rm -rf /")
     assert "Sandbox denied" in result
+
+def test_vercel_sandbox_excludes_writes_and_commands(monkeypatch):
+    monkeypatch.setenv("VERCEL", "1")
+    sandbox = create_default_sandbox()
+    assert sandbox.list_allowed() == ["list_files", "read_file"]
+    with pytest.raises(PermissionError, match="not allowed"):
+        sandbox.execute("run_command", "pytest -q")
+    with pytest.raises(PermissionError, match="not allowed"):
+        sandbox.execute("write_file", "sample.py", "print('not run')")
