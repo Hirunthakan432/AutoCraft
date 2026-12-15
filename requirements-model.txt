@@ -1,0 +1,4 @@
+# Optional dependencies for training AutoCraft's native model.
+# Keep separate from requirements.txt so Vercel/API deployments do not
+# install the heavyweight training framework.
+torch>=2.2.0
