@@ -17,7 +17,7 @@
 | Gemini / OpenAI / local (Ollama) providers | ✅ |
 | Interactive CLI | ✅ |
 | Web dashboard + REST API | ✅ |
-| Sandboxed tools (files + shell) | ✅ |
+| Policy-checked tools (files + commands; not OS isolation) | ✅ |
 | Unified memory (chat + facts) | ✅ |
 | Multi-agent teams (planner → builder → debugger → tester) | ✅ |
 | Plugin marketplace | ✅ |
@@ -85,7 +85,7 @@ User (CLI / Browser)
  AgentController / MultiAgentOrchestrator / TestingAgent
  ├── LLMProvider ── Gemini | OpenAI | Local | Mock
  ├── AgentMemory ── history + facts (persisted on disk)
- ├── ToolSandbox ── allow-list + blocked commands
+ ├── ToolSandbox ── tool allow-list + command policy
  └── PluginRegistry ── marketplace install / enable
 ```
 
@@ -218,11 +218,15 @@ print(reg.run("summarize", "line one\nline two"))
 ### Auth & sessions
 
 ```env
-# Optional — when set, all /api/* routes require header X-API-Key
+# Local development: keys are optional; production: keys are mandatory.
 AUTOCRAFT_API_KEYS=dev-key-1,dev-key-2
 
-# JSON session files (default)
+# Local JSON session files (default)
 AUTOCRAFT_SESSION_DIR=.autocraft/sessions
+
+# Optional shared session storage for production / multiple instances
+AUTOCRAFT_SESSION_BACKEND=redis
+REDIS_URL=<your Redis connection URL>
 ```
 
 ```bash
@@ -238,12 +242,16 @@ In the browser UI, open **Settings** to set the API key (stored in `localStorage
 
 ## Security
 
-- File tools are limited to the process **workspace root**
-- `run_command` uses `shell=False` + blocked-command patterns
-- `ToolSandbox` allow-list only
-- Session IDs are validated (no path traversal)
-- Do not expose the API publicly without `AUTOCRAFT_API_KEYS`
-- Never commit `.env`
+- File tools are restricted to the process **workspace root**.
+- `run_command` uses an executable allow-list, `shell=False`, a timeout, and a filtered environment.
+- The command policy is defense-in-depth, **not an OS/container sandbox**. Do not expose arbitrary generated-code execution to untrusted users until it runs in a dedicated, least-privilege container or VM.
+- Session IDs are validated to prevent path traversal.
+- Production API routes fail closed unless `AUTOCRAFT_API_KEYS` is configured.
+- Never commit `.env` or provider credentials.
+
+## Deployment
+
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for Vercel setup, required environment variables, and durable Redis session configuration.
 
 ---
 
@@ -259,9 +267,10 @@ In the browser UI, open **Settings** to set the API key (stored in `localStorage
 - [x] Multi-agent collaboration
 - [x] Plugin marketplace
 - [x] Automated testing agent
-- [x] API auth + persistent sessions
+- [x] API auth + persistent sessions (JSON locally; Redis for shared production storage)
+- [ ] Dedicated OS/container isolation for untrusted generated-code execution
 - [ ] Richer plugin packaging (entry points / pip packages)
-- [ ] Redis / DB-backed session store
+- [x] Redis-backed session store (configure `REDIS_URL` for shared durable sessions)
 - [x] Streaming chat responses (SSE)
 
 ---
