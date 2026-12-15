@@ -149,3 +149,11 @@ def test_vercel_test_execution_is_rejected(client, monkeypatch):
     )
     assert response.status_code == 501
     assert "isolated execution worker" in response.json()["detail"]
+
+def test_vercel_preview_allows_mock_mode_without_api_key(client, monkeypatch):
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.setenv("VERCEL_ENV", "preview")
+    monkeypatch.setenv("AUTOCRAFT_API_MOCK", "1")
+    monkeypatch.delenv("AUTOCRAFT_API_KEYS", raising=False)
+    response = client.post("/api/chat", json={"message": "preview smoke test"})
+    assert response.status_code == 200
