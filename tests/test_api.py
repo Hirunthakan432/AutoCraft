@@ -128,3 +128,24 @@ def test_chat_stream_sse(client):
     assert "data:" in body
     assert "Mock response" in body or "hello stream" in body
     assert "done" in body
+
+def test_vercel_health_reports_ephemeral_sessions_and_disabled_execution(client, monkeypatch):
+    monkeypatch.setenv("VERCEL", "1")
+    response = client.get("/health")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["persistent_sessions"] is False
+    assert payload["session_storage_scope"] == "per_instance_tmp"
+    assert payload["execution_enabled"] is False
+
+
+def test_vercel_test_execution_is_rejected(client, monkeypatch):
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.setenv("AUTOCRAFT_API_KEYS", "preview-test-key")
+    response = client.post(
+        "/api/test/run",
+        json={"goal": "test the API", "execute": True},
+        headers={"X-API-Key": "preview-test-key"},
+    )
+    assert response.status_code == 501
+    assert "isolated execution worker" in response.json()["detail"]
