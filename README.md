@@ -225,10 +225,10 @@ AUTOCRAFT_API_KEYS=replace-with-your-own-long-random-key
 AUTOCRAFT_SESSION_DIR=.autocraft/sessions
 ```
 
-Vercel deployments require `AUTOCRAFT_API_KEYS` and a provider key
+Vercel Production requires `AUTOCRAFT_API_KEYS` and a provider key
 (`GEMINI_API_KEY` or `OPENAI_API_KEY`). Configure these in Vercel Project
-Settings → Environment Variables; never commit them. Use `AUTOCRAFT_API_MOCK=1`
-for a mock-only preview without an external model provider.
+Settings → Environment Variables; never commit them. For safe Preview demos,
+set `AUTOCRAFT_API_MOCK=1` and `AUTOCRAFT_PROVIDER=mock` on the Preview target.
 
 On Vercel, JSON sessions are per-instance temporary data. Configure
 `AUTOCRAFT_SESSION_BACKEND=redis` and `REDIS_URL` for shared durable sessions.
@@ -248,12 +248,13 @@ In the browser UI, open **Settings** to set the API key (stored in `localStorage
 
 ## Security
 
-- File tools are limited to the process **workspace root**
-- `run_command` uses `shell=False` + blocked-command patterns
-- `ToolSandbox` allow-list only
-- Session IDs are validated (no path traversal)
-- Do not expose the API publicly without `AUTOCRAFT_API_KEYS`
-- Never commit `.env`
+- Local file tools are limited to the process **workspace root**.
+- Local `run_command` uses an executable allow-list, `shell=False`, a timeout, and a filtered environment.
+- Hosted Vercel deployments disable file writes and subprocess execution until an isolated worker is configured.
+- The command policy is defense-in-depth, **not an OS/container sandbox**. Do not expose arbitrary generated-code execution to untrusted users until it runs in a dedicated, least-privilege container or VM.
+- Session IDs are validated to prevent path traversal.
+- Production API routes fail closed without `AUTOCRAFT_API_KEYS`.
+- Never commit `.env` or provider credentials.
 
 ---
 
