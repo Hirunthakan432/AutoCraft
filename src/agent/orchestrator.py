@@ -82,7 +82,7 @@ class MultiAgentOrchestrator:
         goal: str,
         pipeline: Optional[Sequence[str]] = None,
     ) -> CollaborationResult:
-        """Execute agents in order; each sees the prior outputs as context."""
+        """Execute agents in order; each sees the goal and every prior output."""
         order = list(pipeline or self.pipeline)
         result = CollaborationResult(goal=goal)
         context_parts: List[str] = [f"User goal:\n{goal}"]
@@ -112,7 +112,7 @@ def create_team(
     provider: Optional[str] = None,
     pipeline: Optional[Sequence[str]] = None,
 ) -> MultiAgentOrchestrator:
-    """Factory for a standard planner → coder → reviewer team."""
+    """Factory for the standard planner → builder → debugger → tester team."""
     shared = MockProvider(prefix="Team") if use_mock else None
     return MultiAgentOrchestrator(
         use_mock=use_mock,
