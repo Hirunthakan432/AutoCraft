@@ -1,27 +1,41 @@
-# AutoCraft starter dataset
+# AutoCraft starter datasets
 
-This folder contains a tiny, project-authored seed corpus for validating the
-from-scratch training pipeline. It is not a production training dataset and
-does not establish meaningful coding ability.
+This folder contains project-authored educational text for validating and
+improving the from-scratch AutoCraft training pipeline. These small corpora are
+experiments, not production training data and do not establish coding ability.
 
 ## Files
 
-- `autocraft_seed.txt`: original Python explanations and examples written for
-  this project.
+- `autocraft_seed.txt`: original v0.1 Python seed corpus.
+- `python_fundamentals_v02.txt`: additional original Python explanations and examples.
+- `autocraft_training_v02.txt`: concatenation of the two authored corpora; use this
+  file for the v0.2 training experiment.
 - `manifest.json`: provenance, format, and limitations.
 
-## Use
+## Train with a held-out validation split
 
-Run:
+From the repository root:
 
 ```bash
-python scripts/train_autocraft_model.py --input data/autocraft_seed.txt --steps 100 --batch-size 4 --block-size 64
+python scripts/train_autocraft_model.py \
+  --input data/autocraft_training_v02.txt \
+  --out checkpoints/autocraft-0.2.pt \
+  --steps 500 \
+  --batch-size 8 \
+  --block-size 64 \
+  --eval-every 50 \
+  --eval-batches 10 \
+  --save-every 100
 ```
 
-The corpus is intentionally small. Use it only for a pipeline smoke test. For
-serious training, expand the corpus with carefully reviewed, original or
-appropriately licensed material, record provenance and licence terms for every
-source, remove duplicates, and create separate train/validation splits.
+The trainer reserves the final 10% of the token stream for validation by
+default. Training and validation losses are estimated on fresh batches and
+reported separately. This is a simple sequential holdout, not a rigorous
+benchmark; adjacent text can be related, so interpret the result cautiously.
 
-Do not add private information, credentials, secrets, or material whose licence
-does not permit the intended use.
+Only use material you wrote, public-domain material, or material whose licence
+permits the intended use. Record provenance and licence details for each source,
+remove duplicates, and review examples. Do not add private information,
+credentials, secrets, or personal data.
+
+Generated model output is untrusted. Do not execute generated code.
