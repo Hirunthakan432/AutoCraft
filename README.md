@@ -17,9 +17,9 @@
 | Gemini / OpenAI / local (Ollama) providers | ✅ |
 | Interactive CLI | ✅ |
 | Web dashboard + REST API | ✅ |
-| Sandboxed tools (files + shell) | ✅ |
+| Policy-checked local tools (hosted writes/commands disabled) | ✅ |
 | Unified memory (chat + facts) | ✅ |
-| Multi-agent teams (planner → coder → reviewer) | ✅ |
+| Multi-agent teams (Planning → Building → Debugging → Testing) | ✅ |
 | Plugin marketplace | ✅ |
 | Automated testing agent | ✅ |
 | API key auth + persistent sessions | ✅ |
@@ -135,8 +135,8 @@ print(agent.chat("hello"))
 
 ## Multi-agent teams
 
-Default pipeline: **planner → coder → reviewer**  
-Roles also include `researcher` and `tester`.
+Default pipeline: **Planning → Building → Debugging → Testing**  
+Legacy roles remain available for custom pipelines.
 
 ```python
 from src.agent.orchestrator import create_team
@@ -218,12 +218,22 @@ print(reg.run("summarize", "line one\nline two"))
 ### Auth & sessions
 
 ```env
-# Optional — when set, all /api/* routes require header X-API-Key
-AUTOCRAFT_API_KEYS=dev-key-1,dev-key-2
+# Required on Vercel Preview and Production
+AUTOCRAFT_API_KEYS=replace-with-your-own-long-random-key
 
-# JSON session files (default)
+# JSON session files (local default)
 AUTOCRAFT_SESSION_DIR=.autocraft/sessions
 ```
+
+Vercel deployments require `AUTOCRAFT_API_KEYS` and a provider key
+(`GEMINI_API_KEY` or `OPENAI_API_KEY`). Configure these in Vercel Project
+Settings → Environment Variables; never commit them. Use `AUTOCRAFT_API_MOCK=1`
+for a mock-only preview without an external model provider.
+
+On Vercel, JSON sessions are per-instance temporary data. Configure
+`AUTOCRAFT_SESSION_BACKEND=redis` and `REDIS_URL` for shared durable sessions.
+Hosted file writes and subprocess execution are disabled until an isolated
+execution worker is available.
 
 ```bash
 curl -X POST http://127.0.0.1:8000/api/chat \
