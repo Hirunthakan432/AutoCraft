@@ -107,7 +107,7 @@
 
         <section class="view" id="view-team" data-view="team">
           <div class="stat-grid">
-            <article class="stat-card"><span class="stat-icon violet"><svg class="icon"><use href="#icon-team"></use></svg></span><div><strong id="roleCount">3</strong><span>specialist roles</span></div></article>
+            <article class="stat-card"><span class="stat-icon violet"><svg class="icon"><use href="#icon-team"></use></svg></span><div><strong id="roleCount">4</strong><span>specialist roles</span></div></article>
             <article class="stat-card"><span class="stat-icon blue"><svg class="icon"><use href="#icon-link"></use></svg></span><div><strong>Shared</strong><span>working context</span></div></article>
             <article class="stat-card"><span class="stat-icon green"><svg class="icon"><use href="#icon-check"></use></svg></span><div><strong>Sequential</strong><span>review pipeline</span></div></article>
           </div>
@@ -116,7 +116,7 @@
             <form class="surface panel-form" id="teamForm">
               <div class="panel-heading"><div><span class="eyebrow accent">Orchestration</span><h2>Configure the team</h2></div><span class="panel-number">01</span></div>
               <label class="field"><span>Goal</span><textarea id="teamGoal" rows="5" maxlength="12000" placeholder="Describe the outcome your team should deliver…" required></textarea></label>
-              <label class="field"><span>Pipeline</span><input type="text" id="teamPipeline" value="planner, coder, reviewer" placeholder="planner, coder, reviewer" /><small>Roles run from left to right and share their output.</small></label>
+              <label class="field"><span>Pipeline</span><input type="text" id="teamPipeline" value="planner, builder, debugger, tester" placeholder="planner, builder, debugger, tester" /><small>Roles run from left to right and share their output.</small></label>
               <div class="pipeline-preview" id="pipelinePreview" aria-label="Agent pipeline"></div>
               <div class="form-row"><label class="field grow"><span>Provider</span><select id="teamProvider" class="select"><option value="">Default provider</option></select></label><button type="submit" class="btn primary" id="teamRun"><svg class="icon"><use href="#icon-spark"></use></svg><span>Run team</span></button></div>
             </form>
