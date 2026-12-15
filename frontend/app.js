@@ -331,6 +331,16 @@
       $("#healthProviderValue").textContent = prettyName(health.provider || "unknown");
       $("#healthSessionsValue").textContent = String(health.sessions ?? "—");
       $("#healthAuthValue").textContent = health.auth_required ? "Required" : "Open";
+
+      const executeToggle = $("#testExecute");
+      if (executeToggle) {
+        executeToggle.disabled = health.execution_enabled === false;
+        if (health.execution_enabled === false) executeToggle.checked = false;
+      }
+      const executeDescription = $("#testExecute")?.closest(".option-card")?.querySelector(".option-copy span");
+      if (executeDescription && health.execution_enabled === false) {
+        executeDescription.textContent = "Hosted execution is disabled until an isolated runner is configured";
+      }
     } else if (status === "offline") {
       $("#sidebarProvider").textContent = "Server unavailable";
       $("#healthStatusValue").textContent = "Offline";
@@ -607,7 +617,7 @@
     try {
       const payload = await api("/api/team/roles");
       state.roles = payload.roles || [];
-      $("#roleCount").textContent = String(state.roles.length || 3);
+      $("#roleCount").textContent = String(state.roles.length || 4);
       if (!$("#teamPipeline").value.trim() && payload.default_pipeline?.length) {
         $("#teamPipeline").value = payload.default_pipeline.join(", ");
       }

@@ -1,0 +1,174 @@
+AutoCraft Python Programming Corpus, version 0.2.
+This project-authored corpus teaches Python concepts with short explanations and examples.
+A program is a sequence of instructions. Python executes statements according to its syntax and control flow. Indentation is significant: a suite of statements is indented beneath a function, class, loop, conditional, or context manager.
+Names and values:
+A variable name refers to an object. Assignment binds a name to an object; it does not copy the object automatically. Use descriptive names such as total_price, student_count, and file_path. Avoid names that hide meaning.
+Examples:
+width = 8
+height = 5
+area = width * height
+print(area)
+Python integers have arbitrary precision subject to available memory. A float represents a floating-point number and may not represent every decimal fraction exactly. Decimal arithmetic is useful when exact decimal behavior is required, such as some financial calculations.
+A boolean is either True or False. Comparisons such as age >= 18 and name == "Mina" produce boolean values. The operators and, or, and not combine or invert boolean expressions.
+Strings:
+A string is an immutable sequence of Unicode characters. String literals may use single or double quotes. Triple quotes are commonly used for multiline strings and docstrings.
+name = "Kavi"
+message = f"Hello, {name}"
+A formatted string literal evaluates expressions inside braces. Use format specifications when displaying numeric precision. The strip method removes surrounding whitespace. The split method separates text into pieces. The join method combines strings with a chosen separator.
+A string slice uses start, stop, and optional step. The stop index is excluded. text[:3] selects the first three characters. text[-1] selects the final character when the string is not empty.
+Lists and tuples:
+A list is ordered and mutable. It can contain values of different types, although a consistent element type is often easier to maintain.
+scores = [72, 85, 91]
+scores.append(88)
+scores[0] = 75
+The append method adds one element. The extend method adds items from an iterable. The pop method removes and returns an item. Sorting with sorted creates a new list, while list.sort changes the list in place.
+A tuple is ordered and immutable. A tuple can represent a fixed record such as a point:
+point = (12, 7)
+x, y = point
+Sequence unpacking assigns corresponding elements to names. The number of targets normally must match the number of values.
+Dictionaries and sets:
+A dictionary maps unique keys to values. Keys must be hashable. Use get when a missing key should produce a default:
+settings = {"theme": "dark"}
+theme = settings.get("theme", "light")
+The keys, values, and items methods provide dictionary views. A dictionary comprehension builds a mapping from an iterable.
+A set stores unique hashable elements and is useful for membership tests and removing duplicates. Set operations include union, intersection, and difference.
+Conditional logic:
+Use if, elif, and else to choose a branch. Conditions are evaluated in order; the first true branch is selected.
+score = 76
+if score >= 75:
+    result = "pass"
+elif score >= 50:
+    result = "resit"
+else:
+    result = "review"
+Avoid deeply nested conditionals when a guard clause or a small helper function makes the logic clearer.
+Loops:
+A for loop iterates over items. Use enumerate when both an index and item are needed. Use zip to iterate over corresponding elements from multiple iterables. Use range for integer sequences.
+for index, language in enumerate(["Python", "Rust"], start=1):
+    print(index, language)
+A while loop repeats while a condition is true. Make sure the loop condition can eventually change. break exits a loop; continue skips to the next iteration. The else clause on a loop runs when the loop ends without break.
+Functions:
+A function is defined with def. Parameters are local names. return sends a result to the caller. A function without an explicit return statement returns None.
+def rectangle_area(width: float, height: float) -> float:
+    if width < 0 or height < 0:
+        raise ValueError("dimensions must be non-negative")
+    return width * height
+A docstring describes a function's purpose, parameters, and return value. Type hints document intended types but do not enforce them automatically at runtime.
+Positional arguments are matched by position. Keyword arguments are matched by parameter name. Default parameter values are evaluated when the function is defined, so avoid mutable default values such as an empty list. Use None and create a new list inside the function instead.
+A function can accept a variable number of positional arguments with *args and keyword arguments with **kwargs. Use these features only when they make an interface clearer.
+Scope:
+A local variable belongs to a function call. A global name is defined at module level. Prefer passing values as parameters and returning results rather than modifying global state. Small functions are easier to test.
+Comprehensions:
+A list comprehension builds a list from an iterable and optional condition.
+even_squares = [n * n for n in range(10) if n % 2 == 0]
+A dictionary comprehension creates key-value pairs. A set comprehension creates unique values. Use a normal loop when a comprehension becomes difficult to read.
+Modules and packages:
+A module is a Python source file. Import only the names that are needed. A package groups modules in a directory. The main guard prevents command-line behavior from running when a module is imported:
+def main():
+    print("Application started")
+
+if __name__ == "__main__":
+    main()
+The standard library includes pathlib, json, csv, math, statistics, collections, datetime, and unittest. Prefer standard-library features when they meet the requirement.
+Files:
+Use pathlib.Path to represent filesystem paths. Read and write text with an explicit encoding.
+from pathlib import Path
+path = Path("notes.txt")
+if path.is_file():
+    contents = path.read_text(encoding="utf-8")
+A context manager closes a file even if an exception occurs:
+with Path("notes.txt").open("w", encoding="utf-8") as file:
+    file.write("A short note\n")
+Do not overwrite user files without clear intent. Validate paths and permissions. Treat file contents from unknown sources as untrusted data.
+JSON:
+The json module serializes and parses JSON. json.dumps converts compatible Python data into JSON text. json.loads parses JSON text. Parsing can raise JSONDecodeError. Validate the resulting structure and expected field types before using external data.
+Exceptions:
+An exception interrupts normal control flow. Use try and except to handle errors that the program can reasonably recover from. Catch specific exception types. The finally block runs whether an exception occurs or not. The else block runs when the try suite completes without an exception.
+Do not use a broad except Exception merely to hide defects. Include useful context in error messages while avoiding secrets.
+Classes:
+A class defines behavior and data for instances. __init__ initializes instance attributes. self refers to the current instance.
+class Counter:
+    def __init__(self, start=0):
+        self.value = start
+    def increment(self):
+        self.value += 1
+A property can expose a method like an attribute. Inheritance expresses an is-a relationship, but composition is often simpler. Keep classes focused and avoid unnecessary abstractions.
+Iterators and generators:
+An iterable can provide an iterator. A generator function uses yield to produce values lazily. Each iteration resumes after the previous yield. Generators are useful when processing large streams because they avoid storing every result at once.
+def positive_numbers(values):
+    for value in values:
+        if value > 0:
+            yield value
+Testing:
+A unit test checks a small piece of behavior. Test normal cases, boundary cases, and invalid input. A test should be repeatable and independent of external services.
+def add(left, right):
+    return left + right
+
+def test_add():
+    assert add(2, 3) == 5
+Assertions are useful in tests. Do not rely on assert statements for validating security-sensitive input in production because Python can remove assertions when optimization is enabled.
+Debugging:
+Read the complete traceback. The final lines usually identify the exception type and location. Reproduce the issue with the smallest useful input. Inspect the values and assumptions at the failing line. Change one thing at a time and add a regression test.
+Quality:
+Use descriptive names, consistent formatting, small functions, and comments that explain why a decision was made. Avoid duplicated logic. Prefer explicit code over clever code when clarity matters.
+Security:
+Validate data at trust boundaries. Apply least privilege. Keep credentials outside source control. Do not log passwords, access tokens, or private information. Never evaluate untrusted strings with eval or execute them with exec. Do not run generated code automatically. Avoid unsafe deserialization of untrusted pickle files.
+When constructing SQL, use parameterized queries instead of concatenating user input. When building web applications, validate input on the server even if the browser also validates it. Escape output for the correct context.
+Networking:
+A URL identifies a resource. Use a well-supported HTTP client and set sensible timeouts. Handle connection errors and non-success status codes. Do not assume that a remote response is trustworthy. Avoid sending private data to services without authorization.
+Data handling:
+CSV files contain rows and columns. The csv module handles quoting and delimiters. Use newline="" when opening CSV files for writing. Validate row lengths and headers before processing.
+Dates and times:
+Use datetime objects for dates and times. Store timestamps with timezone information when representing moments across regions. Avoid assuming that every day has the same local clock duration.
+Command-line programs:
+The argparse module defines command-line options. Provide help text and validate arguments. Return a non-zero exit status when a command fails. Keep main small and move reusable logic into functions.
+Performance:
+Measure before optimizing. Choose data structures that fit the task. A set is often efficient for repeated membership checks. A dictionary supports key-based lookup. Generators can reduce memory usage for streaming tasks. Avoid premature optimization.
+Concurrency:
+Threads are useful for some I/O-bound work. Processes can use multiple CPU cores for CPU-bound Python work, subject to overhead. Async functions use await to suspend while waiting for asynchronous operations. Choose one concurrency model based on the problem and libraries.
+Example: safe integer parsing:
+def parse_integer(text):
+    try:
+        return int(text)
+    except ValueError as error:
+        raise ValueError("expected an integer") from error
+Example: frequency counting:
+from collections import Counter
+words = ["red", "blue", "red"]
+counts = Counter(words)
+assert counts["red"] == 2
+Example: grouping records:
+records = [{"team": "A", "points": 4}, {"team": "B", "points": 7}]
+grouped = {}
+for record in records:
+    grouped.setdefault(record["team"], []).append(record)
+Example: filtering:
+values = [3, -1, 8, 0, 5]
+positive = [value for value in values if value > 0]
+Example: deterministic sorting:
+names = ["Mira", "Anu", "Ravi"]
+ordered_names = sorted(names, key=str.casefold)
+Example: a simple validation function:
+def require_non_empty(value):
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("value must be a non-empty string")
+    return value
+Example: JSON structure validation:
+def read_settings(path):
+    import json
+    from pathlib import Path
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError("settings must be a JSON object")
+    return data
+Example: a basic command-line entry point:
+import argparse
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--name", required=True)
+    args = parser.parse_args()
+    print(f"Hello, {args.name}")
+
+if __name__ == "__main__":
+    main()

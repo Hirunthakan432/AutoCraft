@@ -17,9 +17,9 @@
 | Gemini / OpenAI / local (Ollama) providers | ✅ |
 | Interactive CLI | ✅ |
 | Web dashboard + REST API | ✅ |
-| Sandboxed tools (files + shell) | ✅ |
+| Policy-checked local tools (hosted writes/commands disabled) | ✅ |
 | Unified memory (chat + facts) | ✅ |
-| Multi-agent teams (planner → coder → reviewer) | ✅ |
+| Multi-agent teams (Planning → Building → Debugging → Testing) | ✅ |
 | Plugin marketplace | ✅ |
 | Automated testing agent | ✅ |
 | API key auth + persistent sessions | ✅ |
@@ -135,8 +135,8 @@ print(agent.chat("hello"))
 
 ## Multi-agent teams
 
-Default pipeline: **planner → coder → reviewer**  
-Roles also include `researcher` and `tester`.
+Default pipeline: **Planning → Building → Debugging → Testing**  
+Legacy roles remain available for custom pipelines.
 
 ```python
 from src.agent.orchestrator import create_team
@@ -218,12 +218,22 @@ print(reg.run("summarize", "line one\nline two"))
 ### Auth & sessions
 
 ```env
-# Optional — when set, all /api/* routes require header X-API-Key
-AUTOCRAFT_API_KEYS=dev-key-1,dev-key-2
+# Required on Vercel Preview and Production
+AUTOCRAFT_API_KEYS=replace-with-your-own-long-random-key
 
-# JSON session files (default)
+# JSON session files (local default)
 AUTOCRAFT_SESSION_DIR=.autocraft/sessions
 ```
+
+Vercel Production requires `AUTOCRAFT_API_KEYS` and a provider key
+(`GEMINI_API_KEY` or `OPENAI_API_KEY`). Configure these in Vercel Project
+Settings → Environment Variables; never commit them. For safe Preview demos,
+set `AUTOCRAFT_API_MOCK=1` and `AUTOCRAFT_PROVIDER=mock` on the Preview target.
+
+On Vercel, JSON sessions are per-instance temporary data. Configure
+`AUTOCRAFT_SESSION_BACKEND=redis` and `REDIS_URL` for shared durable sessions.
+Hosted file writes and subprocess execution are disabled until an isolated
+execution worker is available.
 
 ```bash
 curl -X POST http://127.0.0.1:8000/api/chat \
@@ -238,12 +248,13 @@ In the browser UI, open **Settings** to set the API key (stored in `localStorage
 
 ## Security
 
-- File tools are limited to the process **workspace root**
-- `run_command` uses `shell=False` + blocked-command patterns
-- `ToolSandbox` allow-list only
-- Session IDs are validated (no path traversal)
-- Do not expose the API publicly without `AUTOCRAFT_API_KEYS`
-- Never commit `.env`
+- Local file tools are limited to the process **workspace root**.
+- Local `run_command` uses an executable allow-list, `shell=False`, a timeout, and a filtered environment.
+- Hosted Vercel deployments disable file writes and subprocess execution until an isolated worker is configured.
+- The command policy is defense-in-depth, **not an OS/container sandbox**. Do not expose arbitrary generated-code execution to untrusted users until it runs in a dedicated, least-privilege container or VM.
+- Session IDs are validated to prevent path traversal.
+- Production API routes fail closed without `AUTOCRAFT_API_KEYS`.
+- Never commit `.env` or provider credentials.
 
 ---
 

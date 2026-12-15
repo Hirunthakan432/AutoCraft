@@ -1,0 +1,132 @@
+AutoCraft Python learning corpus, version 0.1.
+
+A Python variable is a name that refers to a value. For example, count = 3
+binds the name count to the integer value 3. Reassigning count = count + 1
+creates a new binding to the value 4.
+
+A function groups reusable instructions. The def keyword begins a function
+definition. A function can accept parameters and return a result. For example:
+def square(number):
+    return number * number
+
+The expression square(5) evaluates to 25. The return statement sends a value
+back to the caller. A print statement displays information and is different
+from returning a value.
+
+A list stores an ordered collection of items. Lists are mutable, which means
+their contents can be changed. Example:
+languages = ["Python", "JavaScript"]
+languages.append("Rust")
+The list now contains three strings. Indexing begins at zero, so languages[0]
+refers to the first item.
+
+A tuple is an ordered collection that cannot be modified after creation.
+Example: point = (4, 7). The first element is point[0], and the second element
+is point[1]. Tuples are useful for fixed groups of related values.
+
+A dictionary stores key-value pairs. Example:
+student = {"name": "Asha", "grade": 10}
+The expression student["name"] returns the string "Asha". Use a dictionary
+when values should be looked up using meaningful keys.
+
+A conditional statement chooses between paths. Example:
+temperature = 28
+if temperature > 30:
+    message = "Hot"
+else:
+    message = "Not hot"
+The condition is evaluated as true or false. Indentation defines each block.
+
+A for loop repeats instructions for items in an iterable. Example:
+for number in range(3):
+    print(number)
+This prints 0, then 1, then 2. The stop value in range(3) is not included.
+
+A while loop repeats while its condition remains true. The loop body should
+normally change state so that the condition can eventually become false.
+Example:
+remaining = 3
+while remaining > 0:
+    remaining -= 1
+
+A Python string is an immutable sequence of Unicode characters. The len
+function returns the number of characters. The lower method returns a
+lowercase version without changing the original string.
+
+An exception represents an error or unusual condition during execution.
+A try and except block can handle an expected exception:
+try:
+    value = int("42")
+except ValueError:
+    value = 0
+Handle specific exceptions where possible instead of catching every error.
+
+A module is a Python file that can be imported. The import statement makes
+names from another module available. The standard library includes modules
+such as math, pathlib, json, and statistics.
+
+The pathlib module provides objects for working with filesystem paths.
+A Path object can represent a path and provide methods such as exists.
+Check paths carefully and do not assume that untrusted paths are safe to write.
+
+The json module converts compatible Python values to and from JSON text.
+json.dumps converts a Python object to a JSON string. json.loads parses JSON
+text into Python values. Validate data received from outside the program.
+
+A class defines a type of object and groups data with related behavior.
+The __init__ method initializes a new instance. The self parameter refers
+to the current instance. Example:
+class Counter:
+    def __init__(self):
+        self.value = 0
+    def increment(self):
+        self.value += 1
+
+A test checks whether software behaves as expected. A simple assertion is:
+assert 2 + 2 == 4
+Automated tests should cover normal inputs, boundary cases, and invalid inputs.
+A passing test suite increases confidence but cannot prove that software has
+no defects.
+
+Readable code uses descriptive names, consistent formatting, and small
+functions. A comment should explain intent or a non-obvious decision rather
+than repeat what the code already says.
+
+When debugging, first reproduce the problem with a small example. Read the
+error message and traceback, identify the failing line, and inspect relevant
+values. Change one thing at a time and add a regression test for the fix.
+
+A secure program validates untrusted input, limits permissions, protects
+secrets, and avoids executing arbitrary input as code. Never place passwords,
+API keys, or private tokens in source files or training data.
+
+A Python program can read a UTF-8 text file with:
+from pathlib import Path
+text = Path("notes.txt").read_text(encoding="utf-8")
+The file must exist and the process must have permission to read it.
+
+A generator yields values lazily. The yield keyword produces a value and
+preserves the generator state for the next iteration. Generators can process
+large sequences without storing every result at once.
+
+A type hint documents the expected types of values. Example:
+def greet(name: str) -> str:
+    return "Hello, " + name
+Type hints improve readability and can be checked by external static-analysis
+tools. Python does not enforce ordinary annotations at runtime by default.
+
+A dictionary comprehension creates a dictionary from an iterable. Example:
+squares = {number: number * number for number in range(4)}
+The resulting mapping associates each integer from zero through three with
+its square.
+
+A context manager manages setup and cleanup around a block. The with statement
+is commonly used for files:
+with open("notes.txt", encoding="utf-8") as file:
+    contents = file.read()
+The file is closed when the block exits, including when an exception occurs.
+
+The main guard checks whether a Python file is being run as the main program:
+if __name__ == "__main__":
+    main()
+This allows the file to be imported without automatically running main.

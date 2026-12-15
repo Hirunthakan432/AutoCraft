@@ -19,7 +19,7 @@ from pydantic import BaseModel, Field
 from src.agent.controller import AgentController, create_agent
 from src.agent.orchestrator import MultiAgentOrchestrator, create_team
 from src.agent.tester import TestingAgent
-from src.api.auth import api_keys_configured, require_api_key
+from src.api.auth import auth_required, require_api_key
 from src.api.session_store import create_session_store, is_valid_session_id
 from src.plugins.registry import create_default_registry
 
@@ -85,6 +85,15 @@ class TestRunRequest(BaseModel):
 
 class PluginAction(BaseModel):
     name: str
+
+
+def _is_vercel_runtime() -> bool:
+    return os.getenv("VERCEL", "").strip().lower() in {"1", "true", "yes"}
+
+
+def _session_storage_is_durable() -> bool:
+    backend = getattr(_store, "backend_name", "json")
+    return backend == "redis" or not _is_vercel_runtime()
 
 
 def _use_mock() -> bool:
@@ -200,9 +209,15 @@ def create_app() -> FastAPI:
             "provider": os.getenv("AUTOCRAFT_PROVIDER", "gemini"),
             "sessions": len(_sessions),
             "teams": len(_teams),
-            "auth_required": api_keys_configured(),
-            "persistent_sessions": True,
+            "auth_required": auth_required(),
+            "persistent_sessions": _session_storage_is_durable(),
             "session_backend": backend,
+            "session_storage_scope": (
+                "shared" if backend == "redis"
+                else "per_instance_tmp" if _is_vercel_runtime()
+                else "local_disk"
+            ),
+            "execution_enabled": not _is_vercel_runtime(),
         }
 
     @application.get("/api/providers", dependencies=auth_dep)
@@ -343,6 +358,15 @@ def create_app() -> FastAPI:
 
     @application.post("/api/test/run", dependencies=auth_dep)
     def test_run(body: TestRunRequest) -> dict:
+        if body.execute and _is_vercel_runtime():
+            raise HTTPException(
+                status_code=501,
+                detail=(
+                    "Test execution is disabled on this hosted runtime until an "
+                    "isolated execution worker is configured. Set execute=false "
+                    "to generate a test plan without running commands."
+                ),
+            )
         try:
             tester = TestingAgent(use_mock=_use_mock(), provider=body.provider)
             result = tester.run(body.goal, execute=body.execute)
