@@ -7,10 +7,11 @@ AutoCraft exports its FastAPI application from `src/api/app.py`. The
 
 Required environment variables:
 
-- `AUTOCRAFT_API_KEYS`: one or more comma-separated API keys. Production
-  authentication fails closed when this is missing.
-- One model provider credential, such as `GEMINI_API_KEY` or
-  `OPENAI_API_KEY`, unless using the mock provider for a non-production demo.
+- `AUTOCRAFT_API_KEYS`: one or more comma-separated API keys. Vercel sets
+  `VERCEL=1` in both Preview and Production, so API routes fail closed on
+  every hosted deployment when this is missing.
+- A provider credential such as `GEMINI_API_KEY` or `OPENAI_API_KEY`, or
+  `AUTOCRAFT_API_MOCK=1` for a mock-only preview.
 - `AUTOCRAFT_PROVIDER`: optionally select `gemini`, `openai`, `local`, or
   `mock`.
 
@@ -24,6 +25,8 @@ limited to temporary storage. When `VERCEL=1` and no session directory is
 configured, AutoCraft uses `/tmp/autocraft/sessions` to avoid writing into the
 read-only deployment bundle. This is a best-effort per-instance cache, not
 durable storage: sessions may disappear between instances or cold starts.
+ The `/health` endpoint reports this as `persistent_sessions: false` and
+ `session_storage_scope: per_instance_tmp`.
 
 For durable sessions across function instances, configure a managed Redis
 service and set:
