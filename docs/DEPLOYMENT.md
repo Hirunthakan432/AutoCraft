@@ -7,11 +7,13 @@ AutoCraft exports its FastAPI application from `src/api/app.py`. The
 
 Required environment variables:
 
-- `AUTOCRAFT_API_KEYS`: one or more comma-separated API keys. Vercel sets
-  `VERCEL=1` in both Preview and Production, so API routes fail closed on
-  every hosted deployment when this is missing.
-- A provider credential such as `GEMINI_API_KEY` or `OPENAI_API_KEY`, or
-  `AUTOCRAFT_API_MOCK=1` for a mock-only preview.
+- Production: `AUTOCRAFT_API_KEYS` plus a provider credential such as
+  `GEMINI_API_KEY` or `OPENAI_API_KEY`. Production API routes fail closed
+  when the API key is missing.
+- Preview: configure `AUTOCRAFT_API_MOCK=1` and
+  `AUTOCRAFT_PROVIDER=mock` for a safe mock-only demo. Preview authentication
+  is optional only when no API keys are configured; if keys are configured,
+  they are still enforced.
 - `AUTOCRAFT_PROVIDER`: optionally select `gemini`, `openai`, `local`, or
   `mock`.
 
