@@ -9,7 +9,6 @@ The input corpus must be text that you own or are licensed to use.
 from __future__ import annotations
 
 import argparse
-import random
 from pathlib import Path
 
 import torch
@@ -51,7 +50,6 @@ def main() -> None:
     if args.steps < 1 or args.batch_size < 1 or args.save_every < 1:
         parser.error("--steps, --batch-size and --save-every must be positive")
 
-    random.seed(args.seed)
     torch.manual_seed(args.seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(args.seed)
@@ -60,9 +58,7 @@ def main() -> None:
     tokenizer = ByteTokenizer()
     encoded = tokenizer.encode(text, add_eos=True)
     tokens = torch.tensor(encoded, dtype=torch.long)
-    split = max(1, int(len(tokens) * 0.9))
-    train_tokens = tokens[:split]
-    validation_tokens = tokens[split:]
+    train_tokens = tokens[: max(1, int(len(tokens) * 0.9))]
     if train_tokens.numel() <= args.block_size + 1:
         parser.error("Training text is too short for this block size; add more text or reduce it.")
 
