@@ -52,7 +52,10 @@ class JsonSessionStore:
     backend_name = "json"
 
     def __init__(self, root: Optional[str] = None):
-        base = root or os.getenv("AUTOCRAFT_SESSION_DIR", ".autocraft/sessions")
+        configured_root = os.getenv("AUTOCRAFT_SESSION_DIR")
+        on_vercel = os.getenv("VERCEL", "").strip().lower() in {"1", "true", "yes"}
+        default_root = "/tmp/autocraft/sessions" if on_vercel else ".autocraft/sessions"
+        base = root or configured_root or default_root
         self.root = Path(base).resolve()
         self.root.mkdir(parents=True, exist_ok=True)
         self._lock = threading.Lock()
