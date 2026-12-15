@@ -331,6 +331,16 @@
       $("#healthProviderValue").textContent = prettyName(health.provider || "unknown");
       $("#healthSessionsValue").textContent = String(health.sessions ?? "—");
       $("#healthAuthValue").textContent = health.auth_required ? "Required" : "Open";
+
+      const executeToggle = $("#testExecute");
+      if (executeToggle) {
+        executeToggle.disabled = health.execution_enabled === false;
+        if (health.execution_enabled === false) executeToggle.checked = false;
+      }
+      const executeDescription = $("#testExecute")?.closest(".option-card")?.querySelector(".option-copy span");
+      if (executeDescription && health.execution_enabled === false) {
+        executeDescription.textContent = "Hosted execution is disabled until an isolated runner is configured";
+      }
     } else if (status === "offline") {
       $("#sidebarProvider").textContent = "Server unavailable";
       $("#healthStatusValue").textContent = "Offline";
