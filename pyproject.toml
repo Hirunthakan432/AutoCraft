@@ -5,7 +5,7 @@ description = "An intelligent AI agent framework for automated software developm
 requires-python = ">=3.10"
 
 [tool.vercel]
-entrypoint = "src/api/app.py"
+entrypoint = "src.api:app"
 
 [tool.ruff]
 line-length = 88
